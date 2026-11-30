@@ -110,39 +110,43 @@ const DEFAULT_DEMO_PROGRESS: LearnerProgressSummary = {
 };
 
 export async function getPublishedCourses(): Promise<Course[]> {
-  const supabase = await createServerSupabaseClient();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("courses")
-      .select("*, course_categories(name)")
-      .eq("status", "published")
-      .order("created_at", { ascending: true });
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("courses")
+        .select("*, course_categories(name)")
+        .eq("status", "published")
+        .order("created_at", { ascending: true });
 
-    if (!error && data && data.length > 0) {
-      return data.map((row) => ({
-        id: row.id,
-        slug: row.slug,
-        title: row.title,
-        description: row.description,
-        categoryId: row.category_id,
-        categoryName:
-          (row.course_categories as { name?: string } | null)?.name ??
-          "Cybersecurity",
-        difficulty: row.difficulty,
-        estimatedMinutes: row.estimated_minutes,
-        thumbnailAccent: row.thumbnail_accent,
-        iconName: row.icon_name,
-        learningObjectives: Array.isArray(row.learning_objectives)
-          ? row.learning_objectives
-          : [],
-        lessonCount: 3,
-        flashcardCount: 10,
-        quizAvailable: true,
-        status: row.status,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-      }));
+      if (!error && data && data.length > 0) {
+        return data.map((row) => ({
+          id: row.id,
+          slug: row.slug,
+          title: row.title,
+          description: row.description,
+          categoryId: row.category_id,
+          categoryName:
+            (row.course_categories as { name?: string } | null)?.name ??
+            "Cybersecurity",
+          difficulty: row.difficulty,
+          estimatedMinutes: row.estimated_minutes,
+          thumbnailAccent: row.thumbnail_accent,
+          iconName: row.icon_name,
+          learningObjectives: Array.isArray(row.learning_objectives)
+            ? row.learning_objectives
+            : [],
+          lessonCount: 3,
+          flashcardCount: 10,
+          quizAvailable: true,
+          status: row.status,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        }));
+      }
     }
+  } catch {
+    // Fall back to built-in educational seed courses if Supabase is unavailable
   }
 
   return runtimeStore.courses

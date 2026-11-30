@@ -38,79 +38,87 @@ const DEMO_USERS: Record<string, UserProfile> = {
 };
 
 export async function getCurrentUser(): Promise<UserProfile | null> {
-  const supabase = await createServerSupabaseClient();
-
-  if (supabase) {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-
-    if (error || !user) {
-      return null;
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, email, full_name, xp, level, streak_days, avatar_url, is_suspended, created_at")
-      .eq("id", user.id)
-      .single();
-
-    if (profile?.is_suspended) {
-      return null;
-    }
-
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id);
-
-    const roleList = (roles ?? []).map((r: { role: string }) => r.role);
-    let resolvedRole: UserRole = "learner";
-    if (roleList.includes("admin")) resolvedRole = "admin";
-    else if (roleList.includes("editor")) resolvedRole = "editor";
-
-    return {
-      id: user.id,
-      email: profile?.email ?? user.email ?? "",
-      fullName:
-        profile?.full_name ||
-        (user.user_metadata?.full_name as string | undefined) ||
-        "Learner",
-      role: resolvedRole,
-      xp: profile?.xp ?? 0,
-      level: profile?.level ?? 1,
-      streakDays: profile?.streak_days ?? 0,
-      avatarUrl: profile?.avatar_url ?? undefined,
-      isSuspended: profile?.is_suspended ?? false,
-      createdAt: profile?.created_at ?? user.created_at,
-    };
-  }
-
-  // Development fallback when Supabase env vars are not configured
-  const cookieStore = await cookies();
-  const demoCookie = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
-  if (!demoCookie) {
-    return null;
-  }
-
   try {
-    const parsed = JSON.parse(demoCookie) as {
-      role?: UserRole;
-      email?: string;
-      fullName?: string;
-    };
-    if (parsed.role && DEMO_USERS[parsed.role]) {
+    const supabase = await createServerSupabaseClient();
+
+    if (supabase) {
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error || !user) {
+        return null;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("id, email, full_name, xp, level, streak_days, avatar_url, is_suspended, created_at")
+        .eq("id", user.id)
+        .single();
+
+      if (profile?.is_suspended) {
+        return null;
+      }
+
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id);
+
+      const roleList = (roles ?? []).map((r: { role: string }) => r.role);
+      let resolvedRole: UserRole = "learner";
+      if (roleList.includes("admin")) resolvedRole = "admin";
+      else if (roleList.includes("editor")) resolvedRole = "editor";
+
       return {
-        ...DEMO_USERS[parsed.role],
-        email: parsed.email || DEMO_USERS[parsed.role].email,
-        fullName: parsed.fullName || DEMO_USERS[parsed.role].fullName,
+        id: user.id,
+        email: profile?.email ?? user.email ?? "",
+        fullName:
+          profile?.full_name ||
+          (user.user_metadata?.full_name as string | undefined) ||
+          "Learner",
+        role: resolvedRole,
+        xp: profile?.xp ?? 0,
+        level: profile?.level ?? 1,
+        streakDays: profile?.streak_days ?? 0,
+        avatarUrl: profile?.avatar_url ?? undefined,
+        isSuspended: profile?.is_suspended ?? false,
+        createdAt: profile?.created_at ?? user.created_at,
       };
     }
   } catch {
-    if (DEMO_USERS[demoCookie]) {
-      return DEMO_USERS[demoCookie];
+    return null;
+  }
+
+  // Development fallback when Supabase env vars are not configured
+  try {
+    const cookieStore = await cookies();
+    const demoCookie = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
+    if (!demoCookie) {
+      return null;
     }
+
+    try {
+      const parsed = JSON.parse(demoCookie) as {
+        role?: UserRole;
+        email?: string;
+        fullName?: string;
+      };
+      if (parsed.role && DEMO_USERS[parsed.role]) {
+        return {
+          ...DEMO_USERS[parsed.role],
+          email: parsed.email || DEMO_USERS[parsed.role].email,
+          fullName: parsed.fullName || DEMO_USERS[parsed.role].fullName,
+        };
+      }
+    } catch {
+      if (DEMO_USERS[demoCookie]) {
+        return DEMO_USERS[demoCookie];
+      }
+    }
+  } catch {
+    return null;
   }
 
   return null;
