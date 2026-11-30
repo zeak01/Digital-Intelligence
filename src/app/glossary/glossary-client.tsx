@@ -21,11 +21,6 @@ export function GlossaryClient({ terms }: { terms: GlossaryTerm[] }) {
   const [query, setQuery] = React.useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = React.useState("All");
 
-  React.useEffect(() => {
-    const q = searchParams.get("q");
-    if (q !== null) setQuery(q);
-  }, [searchParams]);
-
   const categories = React.useMemo(() => {
     const set = new Set(terms.map((t) => t.category));
     return ["All", ...Array.from(set).sort()];

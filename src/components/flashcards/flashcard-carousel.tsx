@@ -48,12 +48,6 @@ export function FlashcardCarousel({
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [showSummary, setShowSummary] = React.useState(false);
 
-  React.useEffect(() => {
-    setDeck(cards);
-    setSelectedIndex(0);
-    setShowSummary(false);
-  }, [cards]);
-
   const displayedDeck = React.useMemo(() => {
     if (!reviewOnly) return deck;
     const filtered = deck.filter((c) => reviews[c.id] === "review_again");

@@ -1,6 +1,5 @@
 import { getApprovedNews } from "@/lib/data/repository";
 import { formatDate } from "@/lib/utils";
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
