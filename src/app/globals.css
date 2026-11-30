@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #071426;
+  --surface: #f3f6fa;
+  --surface-elevated: #ffffff;
+  --muted: #f3f6fa;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --primary: #168bff;
+  --primary-foreground: #ffffff;
+  --accent: #19d3e5;
+  --accent-foreground: #071426;
+  --navy: #071426;
+  --midnight: #0b1f38;
+}
+
+.dark {
+  --background: #071426;
+  --foreground: #f8fafc;
+  --surface: #0b1f38;
+  --surface-elevated: #0f2744;
+  --muted: #112a4a;
+  --muted-foreground: #94a3b8;
+  --border: #1e3a5f;
+  --primary: #168bff;
+  --primary-foreground: #ffffff;
+  --accent: #19d3e5;
+  --accent-foreground: #071426;
+  --navy: #071426;
+  --midnight: #0b1f38;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-navy: var(--navy);
+  --color-midnight: var(--midnight);
+  --font-sans: var(--font-inter), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* 3D Flashcard Flip Utilities */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
